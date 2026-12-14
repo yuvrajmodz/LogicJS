@@ -1,0 +1,138 @@
+<!DOCTYPE html> <!-- Browser ko batata hai ki ye HTML5 document hai -->
+<html lang="en"> <!-- HTML document start karta hai -->
+
+<head> <!-- Head section start karta hai -->
+    <meta charset="UTF-8"> <!-- Character encoding set karta hai -->
+    <title>Device Information</title> <!-- Website ka title set karta hai -->
+</head> <!-- Head section close karta hai -->
+
+<body> <!-- Visible content start karta hai -->
+
+    <!-- Battery percentage display karta hai -->
+    <p>Battery Percentage: <span id="percentage">Loading...</span></p>
+
+    <!-- Charging status display karta hai -->
+    <p>Charging Status: <span id="status">Loading...</span></p>
+
+    <!-- Full charge hone ka remaining time display karta hai -->
+    <p>Charging Time: <span id="chargingTime">Loading...</span></p>
+
+    <!-- Battery khatam hone ka estimated time display karta hai -->
+    <p>Discharging Time: <span id="dischargingTime">Loading...</span></p>
+
+    <!-- Device ki approximate RAM display karta hai -->
+    <p>Approximate RAM: <span id="ram">Loading...</span></p>
+
+    <script>
+        // Seconds ko hours aur minutes me convert karne ka function
+        function formatTime(seconds) {
+
+            // Agar remaining time available nahi hai
+            if (!Number.isFinite(seconds)) {
+
+                // Not Available return karta hai
+                return "Not Available";
+
+            } // If condition close karta hai
+
+            // Seconds ko hours me convert karta hai
+            let hours = Math.floor(seconds / 3600);
+
+            // Bache hue seconds ko minutes me convert karta hai
+            let minutes = Math.floor((seconds % 3600) / 60);
+
+            // Hours aur minutes return karta hai
+            return hours + " Hours " + minutes + " Minutes";
+
+        } // Function close karta hai
+
+
+        // Check karta hai ki browser Battery API support karta hai
+        if ("getBattery" in navigator) {
+
+            // Device ki battery information fetch karta hai
+            navigator.getBattery().then(function(battery) {
+
+                // Battery information update karne ka function
+                function updateBattery() {
+
+                    // Battery level ko percentage me convert karta hai
+                    let percentage = Math.round(battery.level * 100);
+
+                    // Check karta hai ki charger connected hai ya nahi
+                    let status = battery.charging ? "Charging" : "Not Charging";
+
+                    // Full charge hone ka estimated time fetch karta hai
+                    let chargingTime = formatTime(battery.chargingTime);
+
+                    // Battery khatam hone ka estimated time fetch karta hai
+                    let dischargingTime = formatTime(battery.dischargingTime);
+
+                    // HTML me battery percentage update karta hai
+                    document.getElementById("percentage").textContent = percentage + "%";
+
+                    // HTML me charging status update karta hai
+                    document.getElementById("status").textContent = status;
+
+                    // HTML me charging time update karta hai
+                    document.getElementById("chargingTime").textContent = chargingTime;
+
+                    // HTML me discharging time update karta hai
+                    document.getElementById("dischargingTime").textContent = dischargingTime;
+
+                } // Update function close karta hai
+
+                // Page load hone par battery information display karta hai
+                updateBattery();
+
+                // Battery percentage change hone par update karta hai
+                battery.addEventListener("levelchange", updateBattery);
+
+                // Charging status change hone par update karta hai
+                battery.addEventListener("chargingchange", updateBattery);
+
+                // Charging time change hone par update karta hai
+                battery.addEventListener("chargingtimechange", updateBattery);
+
+                // Discharging time change hone par update karta hai
+                battery.addEventListener("dischargingtimechange", updateBattery);
+
+            }); // Battery API callback close karta hai
+
+        } else { // Agar Battery API supported nahi hai
+
+            // Battery percentage ko Not Supported set karta hai
+            document.getElementById("percentage").textContent = "Not Supported";
+
+            // Charging status ko Not Supported set karta hai
+            document.getElementById("status").textContent = "Not Supported";
+
+            // Charging time ko Not Supported set karta hai
+            document.getElementById("chargingTime").textContent = "Not Supported";
+
+            // Discharging time ko Not Supported set karta hai
+            document.getElementById("dischargingTime").textContent = "Not Supported";
+
+        } // Battery API condition close karta hai
+
+
+        // Check karta hai ki browser Device Memory API support karta hai
+        if ("deviceMemory" in navigator) {
+
+            // Device ki approximate RAM GB me fetch karta hai
+            let ram = navigator.deviceMemory;
+
+            // HTML me RAM display karta hai
+            document.getElementById("ram").textContent = ram + " GB";
+
+        } else { // Agar Device Memory API supported nahi hai
+
+            // HTML me Not Supported display karta hai
+            document.getElementById("ram").textContent = "Not Supported";
+
+        } // RAM condition close karta hai
+
+    </script> <!-- JavaScript section close karta hai -->
+
+</body> <!-- Body section close karta hai -->
+</html> <!-- HTML document close karta hai -->
